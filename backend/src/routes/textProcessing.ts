@@ -1,15 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { getEnabledRules } from '../services/rulesService';
 import { processText } from '../services/textProcessingService';
+import { validateTextBody } from '../middlewares/textValidationMiddleware';
 
 const router = Router();
 
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', validateTextBody, async (req: Request, res: Response) => {
   const { text } = req.body;
-
-  if (typeof text !== 'string') {
-    return res.status(400).json({ error: 'text must be a string' });
-  }
 
   try {
     const rules = await getEnabledRules();

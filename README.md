@@ -124,6 +124,16 @@ Open `http://localhost:3000` in your browser.
 
 ---
 
+## Testing
+
+From the `backend` directory:
+
+```bash
+npm test
+```
+
+---
+
 ## Usage
 
 1. **Create rules** in the left panel — set a keyword, match type, and action (highlight or tooltip).
@@ -192,7 +202,7 @@ assignment/
 │   │   ├── db.ts
 │   │   ├── routes/
 │   │   │   ├── rules.ts
-│   │   │   └── process.ts
+│   │   │   └── textProcessing.ts
 │   │   └── services/
 │   │       ├── rulesService.ts
 │   │       └── textProcessingService.ts
