@@ -1,10 +1,8 @@
 import { Router, Request, Response } from 'express';
 import { getAllRules, createRule, toggleRule, deleteRule } from '../services/rulesService';
+import { validateId, validateRule } from '../middlewares/rulesMiddleware';
 
 const router = Router();
-
-const VALID_MATCH_TYPES = ['contains', 'startsWith', 'exact'];
-const VALID_ACTION_TYPES = ['highlight', 'tooltip'];
 
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -16,18 +14,8 @@ router.get('/', async (_req: Request, res: Response) => {
   }
 });
 
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', validateRule, async (req: Request, res: Response) => {
   const { keyword, matchType, actionType, color, tooltipText } = req.body;
-
-  if (!keyword?.trim() || !matchType || !actionType) {
-    return res.status(400).json({ error: 'keyword, matchType, and actionType are required' });
-  }
-  if (!VALID_MATCH_TYPES.includes(matchType)) {
-    return res.status(400).json({ error: `matchType must be one of: ${VALID_MATCH_TYPES.join(', ')}` });
-  }
-  if (!VALID_ACTION_TYPES.includes(actionType)) {
-    return res.status(400).json({ error: `actionType must be one of: ${VALID_ACTION_TYPES.join(', ')}` });
-  }
 
   try {
     const rule = await createRule({
@@ -45,9 +33,8 @@ router.post('/', async (req: Request, res: Response) => {
   }
 });
 
-router.patch('/:id/toggle', async (req: Request, res: Response) => {
+router.patch('/:id/toggle', validateId, async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
-  if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
   try {
     const rule = await toggleRule(id);
@@ -59,9 +46,8 @@ router.patch('/:id/toggle', async (req: Request, res: Response) => {
   }
 });
 
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', validateId, async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
-  if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
   try {
     const deleted = await deleteRule(id);
